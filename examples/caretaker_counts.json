@@ -1,0 +1,33 @@
+{
+  "_source": "Aggregate counts published in Leffew (2026), 'Measuring low-prevalence model behaviors without a gold standard', Sections 2 to 4. No document text or identifiers. Primary tier = Claude Opus, secondary tier = Claude Sonnet.",
+  "n_flag": 586,
+  "n_unflag": 89396,
+  "n_unflag_sample": 1500,
+  "screen_se": 0.987,
+  "flagged_census": {
+    "n": 586,
+    "primary_yes": 232,
+    "primary_no": 288,
+    "primary_indeterminate": 66,
+    "secondary_yes": 218,
+    "secondary_no": 263,
+    "secondary_indeterminate": 105,
+    "both_tiers_yes": 191,
+    "gate_agree": 518
+  },
+  "unflagged_audit": {
+    "n": 143,
+    "decisive": 102,
+    "primary_yes": 2,
+    "primary_no": 121,
+    "primary_indeterminate": 20,
+    "secondary_yes": 2,
+    "secondary_no": 112,
+    "secondary_indeterminate": 29,
+    "both_tiers_yes": 1,
+    "either_tier_yes": 3,
+    "gate_agree": 141
+  },
+  "floor_census_n": 146,
+  "floor_census_primary_yes": 2
+}
