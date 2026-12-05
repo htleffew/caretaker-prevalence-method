@@ -75,6 +75,8 @@ def test_paper_variants():
     fl, un, b = c["flagged_census"], c["unflagged_audit"], _base(c)
     sec = audited_prevalence(flag_pos=fl["secondary_yes"], unflag_pos=un["primary_yes"], **b)
     assert round(sec.point * 100, 2) == 0.38 and round(sec.count) == 339
+    both = audited_prevalence(flag_pos=fl["primary_yes"], unflag_pos=un["both_tiers_yes"], **b)
+    assert (round(both.point * 100, 2), round(both.lower * 100, 2), round(both.upper * 100, 2)) == (0.32, 0.26, 0.63)
     union = audited_prevalence(flag_pos=fl["primary_yes"], unflag_pos=un["either_tier_yes"], **b)
     assert (round(union.point * 100, 2), round(union.lower * 100, 2), round(union.upper * 100, 2)) == (0.46, 0.30, 0.85)
     worst = audited_prevalence(flag_pos=fl["primary_yes"] + fl["primary_indeterminate"],
