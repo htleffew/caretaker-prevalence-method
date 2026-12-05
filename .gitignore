@@ -5,3 +5,4 @@ graphify-out/cache/
 build/
 *.egg-info/
 .pytest_cache/
+graphify-out/
