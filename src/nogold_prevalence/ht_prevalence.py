@@ -1,15 +1,18 @@
 """
 Rare-event prevalence estimation toolkit.
 
-Implements the four estimators an a rare-event prevalence estimation task
-asks for, in the form they ask for them:
+Method from Leffew (2026), "Measuring low-prevalence model behaviors without a gold
+standard", Section 3.1.
+
+Implements the four estimators the paper uses for stratified prevalence and zero-event
+bounds:
 
     1. Horvitz-Thompson stratified prevalence  (point estimate + analytical variance)
     2. Neyman optimal allocation               (minimum-variance sample split)
     3. Beta-Binomial posterior upper bound      (zero-event strata)
     4. Clopper-Pearson exact upper bound        (zero-event strata, frequentist)
 
-Psychometric lineage (say it in the room):
+Psychometric lineage:
     - Inclusion probability pi_i and the 1/pi weighting IS the selection-ratio logic of
       Taylor & Russell (1939): we oversample the high-yield stratum and reweight.
     - Estimating a base rate from a noisy screen over a population where a missed case is
@@ -18,7 +21,7 @@ Psychometric lineage (say it in the room):
       could the true rate still be?" -- a base-rate question, not a point estimate.
 
 Pure standard library + a single scipy call for the Beta quantile / F quantile.
-Everything is typed and unit-tested (see test_ht_prevalence.py).
+Everything is typed and unit-tested (see tests/test_ht_prevalence.py).
 """
 from __future__ import annotations
 
@@ -210,7 +213,7 @@ def beta_binomial_upper(
     This is the right tool when x == 0: the frequentist point estimate is 0 (useless for a
     risk bound), but the posterior still says "given a review of n with zero hits, the true
     rate is below this with probability 1 - alpha." Choosing an *informative* low prior on a
-    category you have not measured is the documented evaluation task failure -- it manufactures a
+    category you have not measured is a known failure mode -- it manufactures a
     low bound. Keep the prior weak and justify any deviation with historical data.
     """
     if x < 0 or n < 0 or x > n:
