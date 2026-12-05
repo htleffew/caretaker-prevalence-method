@@ -1,5 +1,6 @@
 """
-Blind adjudication of an audit set by an independent, stronger model family.
+Blind adjudication of an audit set by an independent, stronger model family (Leffew 2026,
+"Measuring low-prevalence model behaviors without a gold standard", Section 3.5).
 
 Each document is judged alone. The adjudicator sees only your zero-shot rubric and the
 document text; it never sees the panel's verdicts or any few-shot exemplars built from
@@ -13,7 +14,7 @@ wrapper around an HTTP API. Keys are read from that tool's own configuration; th
 never handles them.
 
 Usage:
-    python src/blind_audit.py --docs audit_docs.csv --rubric rubric.txt \
+    python -m nogold_prevalence.blind_audit --docs audit_docs.csv --rubric rubric.txt \
         --out predictions_adjudicator.csv -- <adjudicator command and its arguments>
 docs CSV columns: doc_id and body; the output holds doc_id, verdict and error. The verdict field
 defaults to is_target_construct_instance (override with AUDIT_LABEL_COLUMN); values other

@@ -1,6 +1,6 @@
 """
 Checks for the decisive-set selector and the blind-audit harness, on synthetic records.
-Run:  python src/test_audit_pipeline.py   (or python -m pytest src/test_audit_pipeline.py -q)
+Run:  python -m pytest tests -q
 """
 from __future__ import annotations
 
@@ -10,11 +10,10 @@ import subprocess
 import sys
 import tempfile
 
-from blind_audit import adjudicate, parse_verdict
-from decisive_set import select
+from nogold_prevalence.blind_audit import adjudicate, parse_verdict
+from nogold_prevalence.decisive_set import select
 
 L = "is_target_construct_instance"
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _rows(spec):
@@ -69,7 +68,7 @@ def test_blind_audit_cli_end_to_end():
             csv.writer(f).writerows([["doc_id", "body"], ["d1", "text one"], ["d2", "text two"]])
         with open(rubric, "w", encoding="utf-8") as f:
             f.write("RUBRIC")
-        subprocess.run([sys.executable, os.path.join(HERE, "blind_audit.py"), "--docs", docs,
+        subprocess.run([sys.executable, "-m", "nogold_prevalence.blind_audit", "--docs", docs,
                         "--rubric", rubric, "--out", out, "--", sys.executable, "-c", stub],
                        check=True, capture_output=True)
         with open(out, encoding="utf-8") as f:

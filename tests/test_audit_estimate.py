@@ -1,7 +1,7 @@
 """
 Checks for the audit-anchored estimator: closed-form special cases, then a reproduction of
 the headline figures in the paper from its published aggregate counts.
-Run:  python src/test_audit_estimate.py   (or python -m pytest src/test_audit_estimate.py -q)
+Run:  python -m pytest tests -q
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import json
 import os
 import tempfile
 
-from audit_estimate import (audited_prevalence, clopper_pearson, floor_imputed,
+from nogold_prevalence.audit_estimate import (audited_prevalence, clopper_pearson, floor_imputed,
                             gate_agreement, tally)
 
 HERE = os.path.dirname(os.path.abspath(__file__))

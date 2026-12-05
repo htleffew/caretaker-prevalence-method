@@ -13,13 +13,13 @@ is treated as ABSTENTION (missing), handled naturally by the likelihood.
 Outputs: prevalence (+ bootstrap CI), each judge's se/sp, posterior labels, an
 uncertain-doc count, and a conditional-independence diagnostic.
 
-Usage:  python latent_class.py [--judges flash,haiku,qwen_fs]
+Method from Leffew (2026), "Measuring low-prevalence model behaviors without a gold\nstandard", Sections 3.3 and 3.4 (Rogan-Gladen calibration and no-gold
+latent-class estimation).\n\nUsage:  python -m nogold_prevalence.latent_class --dir predictions/ --judges flash,haiku,qwen_fs
 """
 from __future__ import annotations
 import argparse, csv, glob, os, random
 from collections import defaultdict
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 EPS = 1e-6
 
 # Column carrying the yes/no/indeterminate judge verdict. Construct-specific runs name it
@@ -27,15 +27,24 @@ EPS = 1e-6
 LABEL_COLUMN = os.environ.get("LC_LABEL_COLUMN", "is_target_construct_instance")
 
 
-def load(judge_names):
+def load(judge_names, directory=".", min_docs=120):
+    """Read predictions_<judge>.csv for each judge from `directory`.
+
+    Judges with fewer than `min_docs` rows or no file are skipped. Returns the judge names,
+    the doc_ids every kept judge rated, the observation matrix (1 yes, 0 no, None abstain)
+    and each document's source_stratum.
+    """
     mats = {}
     for n in judge_names:
-        p = os.path.join(HERE, f"predictions_{n}.csv")
+        p = os.path.join(directory, f"predictions_{n}.csv")
         if not os.path.exists(p):
             continue
-        R = {r["doc_id"]: r for r in csv.DictReader(open(p, encoding="utf-8"))}
-        if len(R) >= 120:
+        with open(p, encoding="utf-8") as f:
+            R = {r["doc_id"]: r for r in csv.DictReader(f)}
+        if len(R) >= min_docs:
             mats[n] = R
+    if not mats:
+        raise SystemExit(f"no predictions_<judge>.csv files with >= {min_docs} rows in {directory}")
     names = sorted(mats)
     ids = sorted(set.intersection(*[set(mats[n]) for n in names]))
     def lab(n, d):
@@ -46,7 +55,19 @@ def load(judge_names):
     return names, ids, obs, strat
 
 
+def rogan_gladen(observed_rate: float, se: float, sp: float) -> float:
+    """Rogan-Gladen (1978) corrected prevalence for a single imperfect judge.
+
+    (observed + sp - 1) / (se + sp - 1), clipped to [0, 1]. Feed it the se and sp that `em`
+    recovers without a gold standard.
+    """
+    if se + sp <= 1:
+        raise ValueError("need se + sp > 1 (a judge no better than chance cannot be corrected)")
+    return min(1.0, max(0.0, (observed_rate + sp - 1) / (se + sp - 1)))
+
+
 def em(names, ids, obs, iters=200):
+    """Dawid-Skene EM. Returns (prevalence, se by judge, sp by judge, posterior by doc)."""
     # init posterior from observed mean
     q = {}
     for d in ids:
@@ -116,11 +137,12 @@ def independence_diag(names, ids, obs, q):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default=".", help="directory holding predictions_<judge>.csv files")
     ap.add_argument("--judges", default="flash,haiku,qwen_fs",
                     help="comma list of conditionally-independent families")
     args = ap.parse_args()
     want = [s.strip() for s in args.judges.split(",")]
-    names, ids, obs, strat = load(want)
+    names, ids, obs, strat = load(want, args.dir)
     print(f"Latent-class (Dawid-Skene / Hui-Walter) on judges: {names}")
     print(f"Docs: {len(ids)}  (no hand labels used)\n")
 
@@ -146,13 +168,13 @@ def main():
 
     independence_diag(names, ids, obs, q)
 
-    out = os.path.join(HERE, "latent_labels.csv")
+    out = os.path.join(args.dir, "latent_labels.csv")
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["doc_id", "source_stratum", "posterior_positive", "map_label"])
         for d in ids:
             w.writerow([d, strat[d], f"{q[d]:.4f}", 1 if q[d] >= 0.5 else 0])
-    print(f"\nWrote {out} (latent 'truth' estimate, no gold). Validate assumptions against "
-          "your existing hand-coded LCR cases.")
+    print(f"\nWrote {out} (latent 'truth' estimate, no gold). Validate the assumptions against "
+          "any hand-coded cases you have.")
 
 
 if __name__ == "__main__":

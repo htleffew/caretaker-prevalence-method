@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "nogold-prevalence: no-gold prevalence estimation for rare latent constructs"
+type: software
+version: 0.1.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/htleffew/caretaker-prevalence-method"
+authors:
+  - family-names: Leffew
+    given-names: Heather T.
+    affiliation: HAIIQU
+keywords:
+  - prevalence estimation
+  - no gold standard
+  - latent class
+  - Horvitz-Thompson
+  - LLM judges
+preferred-citation:
+  type: article
+  title: "Measuring low-prevalence model behaviors without a gold standard: a no-gold latent-class panel, targeted stronger-model audits, and a distilled deployment student"
+  authors:
+    - family-names: Leffew
+      given-names: Heather T.
+  year: 2026
+  status: preprint
+  notes: "Preprint; add the arXiv identifier once assigned."

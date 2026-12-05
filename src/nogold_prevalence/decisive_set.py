@@ -1,5 +1,6 @@
 """
-Select the documents a targeted audit must adjudicate.
+Select the documents a targeted audit must adjudicate (Leffew 2026, "Measuring low-prevalence
+model behaviors without a gold standard", Section 3.5).
 
 At a low base rate the prevalence estimate is hostage to a small set of contested
 documents: the unflagged-stratum documents a high-sensitivity screen-judge calls positive.
@@ -14,7 +15,7 @@ adjudicator audits. Only documents every judge rated are considered. Attach docu
 afterwards from your own corpus; this script never touches text.
 
 Usage:
-    python src/decisive_set.py --screen predictions_screen.csv \
+    python -m nogold_prevalence.decisive_set --screen predictions_screen.csv \
         --confirmers predictions_a.csv predictions_b.csv --out-dir audit/
 Override the verdict column with DS_LABEL_COLUMN (default is_target_construct_instance)
 and the stratum column with DS_FLAG_COLUMN (default screen_flag).

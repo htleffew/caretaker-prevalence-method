@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nogold-prevalence"
+version = "0.1.0"
+description = "Estimate the prevalence of a rare latent construct in a large corpus without a gold standard."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Heather T. Leffew" }]
+keywords = ["prevalence", "no gold standard", "latent class", "Horvitz-Thompson", "LLM judges", "measurement"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["scipy>=1.10"]
+
+[project.optional-dependencies]
+signature = ["nltk>=3.8"]
+test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/htleffew/caretaker-prevalence-method"
+
+[project.scripts]
+nogold-audit-estimate = "nogold_prevalence.audit_estimate:main"
+nogold-decisive-set = "nogold_prevalence.decisive_set:main"
+nogold-blind-audit = "nogold_prevalence.blind_audit:main"
+nogold-latent-class = "nogold_prevalence.latent_class:main"
+nogold-signature = "nogold_prevalence.signature_mining:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

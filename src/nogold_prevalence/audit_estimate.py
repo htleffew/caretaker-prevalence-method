@@ -1,6 +1,9 @@
 """
 Audit-anchored corpus prevalence from a targeted stronger-model audit.
 
+Method from Leffew (2026), "Measuring low-prevalence model behaviors without a gold
+standard", Sections 3.5 and 4.1.
+
 Design (two strata from a cheap screen):
   * flagged stratum (small, dense): censused by the blind adjudicator, so its rate is a
     count with no sampling error;
@@ -17,8 +20,8 @@ The interval propagates the exact two-sided Clopper-Pearson bounds on the unflag
 through the same formula; the flagged census contributes no sampling error.
 
 Usage:
-    python src/audit_estimate.py examples/caretaker_counts.json
-    python src/audit_estimate.py --verdicts flagged.csv --unflagged-verdicts unflagged.csv \
+    python -m nogold_prevalence.audit_estimate examples/caretaker_counts.json
+    python -m nogold_prevalence.audit_estimate --verdicts flagged.csv --unflagged-verdicts unflagged.csv \
         --n-flag 586 --n-unflag 89396 --n-unflag-sample 1500 --screen-se 0.987
 The verdict CSVs carry one row per adjudicated document with a yes/no/indeterminate
 column (default is_target_construct_instance, override with AUDIT_LABEL_COLUMN).

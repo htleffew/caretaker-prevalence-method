@@ -2,7 +2,7 @@
 Deterministic validation of the rare-event estimator toolkit.
 
 Each test pins an estimator to an analytic special case where the right answer is known in
-closed form, so a regression is unambiguous. Run:  python -m pytest test_ht_prevalence.py -q
+closed form, so a regression is unambiguous. Run:  python -m pytest tests -q
 (or just `python test_ht_prevalence.py` for a no-pytest summary).
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import random
 
 from scipy.stats import beta as _beta_dist
 
-from ht_prevalence import (
+from nogold_prevalence.ht_prevalence import (
     Stratum,
     horvitz_thompson_prevalence,
     neyman_allocation,

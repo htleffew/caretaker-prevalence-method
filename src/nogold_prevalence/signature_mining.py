@@ -14,36 +14,29 @@ Methods:
 
 CAVEAT: positives are few (unanimous set is small) and these are SILVER labels (model
 consensus, not hand gold). Treat the output as hypotheses to validate against the hand gold,
-not as established signatures. Re-run after the gold correction.
+not as established signatures. Re-run once you have hand labels.
 
-Usage:  python signature_mining.py
+Method from Leffew (2026), "Measuring low-prevalence model behaviors without a gold
+standard", Section 3.6.
+
+Usage:  python -m nogold_prevalence.signature_mining --dir workdir/
+Reads silver_consensus.csv (columns body and consensus, consensus positive or negative) from the
+directory and writes rediscovered_lexicon.csv there.
 """
 from __future__ import annotations
-import csv, math, os, re
+import argparse, csv, math, os, re
 from collections import Counter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-# --- light NLP with graceful fallback ---
+# Light NLP with a fallback. NLTK is optional and is never downloaded here: if its stopword
+# and WordNet data are installed they are used, otherwise a small built-in stopword list.
 try:
-    import nltk
-    # nltk 3.9 path-security rejects the virtualized AppData\Roaming path the Claude app
-    # redirects to; download to a plain, non-virtualized dir under the user home instead.
-    _NLTK_DIR = os.path.join(os.path.expanduser("~"), "nltk_data")
-    os.makedirs(_NLTK_DIR, exist_ok=True)
-    if _NLTK_DIR not in nltk.data.path:
-        nltk.data.path.insert(0, _NLTK_DIR)
-    for _pkg in ("stopwords", "wordnet", "omw-1.4"):
-        try:
-            nltk.download(_pkg, download_dir=_NLTK_DIR, quiet=True)
-        except Exception:
-            pass
     from nltk.corpus import stopwords as _sw
     from nltk.stem import WordNetLemmatizer
     from nltk.collocations import BigramCollocationFinder, BigramAssocMeasures
     STOP = set(_sw.words("english"))
     _LEM = WordNetLemmatizer()
-    lemma = lambda w: _LEM.lemmatize(w)
+    _LEM.lemmatize("tests")
+    lemma = _LEM.lemmatize
     HAVE_NLTK = True
 except Exception:
     STOP = set("a an the of to and is in it you i we they he she that this for on with as be are "
@@ -51,7 +44,6 @@ except Exception:
                "me my your our their them his her its at or but by from up out".split())
     lemma = lambda w: w
     HAVE_NLTK = False
-
 TOKEN = re.compile(r"[a-z][a-z'-]{1,}")
 
 
@@ -81,7 +73,11 @@ def fightin_words(pos_docs, neg_docs, top=25):
 
 
 def main():
-    rows = list(csv.DictReader(open(os.path.join(HERE, "silver_consensus.csv"), encoding="utf-8")))
+    ap = argparse.ArgumentParser(description="Mine a construct's lexical signature.")
+    ap.add_argument("--dir", default=".", help="directory holding silver_consensus.csv")
+    args = ap.parse_args()
+    with open(os.path.join(args.dir, "silver_consensus.csv"), encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
     pos = [r["body"] for r in rows if r["consensus"] == "positive"]
     neg = [r["body"] for r in rows if r["consensus"] == "negative"]
     print(f"NLTK available: {HAVE_NLTK}")
@@ -109,7 +105,7 @@ def main():
                 print(f"  {a} {b:22} LL={s:.1f}")
 
     # write the rediscovered lexicon (positive-leaning terms) for the next-gen screen
-    out = os.path.join(HERE, "rediscovered_lexicon.csv")
+    out = os.path.join(args.dir, "rediscovered_lexicon.csv")
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["term", "z_score", "pos_count", "neg_count"])
         for term, zv in ranked:
